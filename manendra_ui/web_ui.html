@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeerLink — Find a Study Partner</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f5f6f8;
+      color: #1f2937;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Top Student Header */
+    .header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 19px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .brand small {
+      font-weight: 400;
+      font-size: 13px;
+      color: #6b7280;
+      margin-left: 6px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 18px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4b5563;
+      cursor: pointer;
+    }
+    .nav-btn:hover { color: #111827; }
+    .nav-btn.active {
+      color: #1e3a8a;
+      border-bottom-color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    /* Active Student Bar ("Who am I?") */
+    .student-bar {
+      background: #eef2ff;
+      border-bottom: 1px solid #dbeafe;
+      padding: 10px 24px;
+    }
+    .student-bar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .who-box {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 22px auto;
+      padding: 0 20px 40px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .section {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .muted {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    /* Controls */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input[type="text"], select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+      color: #111827;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: #1e3a8a;
+    }
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid #1e3a8a;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1e40af; }
+    .btn-light {
+      background: #ffffff;
+      color: #374151;
+      border-color: #d1d5db;
+    }
+    .btn-light:hover { background: #f9fafb; }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    /* Alerts */
+    .alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      border: 1px solid;
+    }
+    .alert.show { display: block; }
+    .alert-err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .alert-ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+
+    /* Student Match Items */
+    .partner-item {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .partner-main { flex: 1; min-width: 260px; }
+    .partner-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .partner-sub {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: #374151;
+    }
+    .partner-slots {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #4b5563;
+    }
+    .partner-right {
+      text-align: right;
+      min-width: 150px;
+    }
+    .score-big {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .score-detail {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-top { background: #dcfce7; color: #166534; }
+    .badge-good { background: #dbeafe; color: #1e40af; }
+    .badge-conflict { background: #fef3c7; color: #92400e; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Peer Directory List */
+    .peer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .peer-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .peer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    /* Add Profile Form */
+    .form-wrap { max-width: 540px; margin: 0 auto; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    .form-group input { width: 100%; }
+    .hint { font-size: 12px; color: #6b7280; margin-top: 3px; }
+
+    /* Trends table */
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+    th { font-size: 12px; color: #4b5563; text-transform: uppercase; background: #f9fafb; }
+    .bar-track {
+      background: #e5e7eb;
+      height: 8px;
+      border-radius: 4px;
+      width: 120px;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .bar-fill { height: 100%; background: #1e3a8a; border-radius: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Export modal */
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #ffffff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 640px;
+      padding: 18px;
+      border: 1px solid #d1d5db;
+    }
+    .modal pre {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 12px;
+      max-height: 320px;
+      overflow: auto;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 740px) {
+      .peer-grid, .grid-2 { grid-template-columns: 1fr; }
+      .partner-right { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">PeerLink <small>Study Partner Finder</small></div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="matches" onclick="go('matches')">My Matches</button>
+        <button class="nav-btn" data-tab="peers" onclick="go('peers')">Browse Classmates (<span id="peer-count">0</span>)</button>
+        <button class="nav-btn" data-tab="join" onclick="go('join')">Create Profile</button>
+        <button class="nav-btn" data-tab="trends" onclick="go('trends')">Batch Trends</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="student-bar">
+    <div class="student-bar-inner">
+      <div class="who-box">
+        <strong style="color:#1e3a8a;">Viewing as:</strong>
+        <input
+          type="text"
+          id="active-student-input"
+          list="students-list"
+          placeholder="Enter your name or ID (e.g. S101)"
+          style="width:210px;"
+          onchange="loadMyMatches()"
+          onkeydown="if (event.key === 'Enter') loadMyMatches();"
+        />
+        <datalist id="students-list"></datalist>
+        <button class="btn btn-sm" onclick="loadMyMatches()">Go</button>
+        <button class="link-btn" onclick="go('join')" style="margin-left:6px;">New student? Add yourself</button>
+      </div>
+      <div id="my-summary-line" style="font-size:13px; color:#374151;"></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- PAGE 1: MY MATCHES -->
+    <section id="page-matches" class="page active">
+      <div class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 id="matches-heading">Your Study Matches</h2>
+            <p class="muted" style="margin:0;">Ranked by how well you can help each other (70%) and when you are both free (30%).</p>
+          </div>
+          <div class="row">
+            <select id="subject-filter" onchange="loadMyMatches()" style="min-width:155px;"></select>
+            <label class="check-inline">
+              <input type="checkbox" id="hide-conflicts" onchange="loadMyMatches()" />
+              Only free at same time
+            </label>
+            <button class="btn btn-light" onclick="exportPlan()">Save Study Plan (.txt)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="matches-alert" class="alert"></div>
+      <div id="matches-container"></div>
+    </section>
+
+    <!-- PAGE 2: BROWSE CLASSMATES -->
+    <section id="page-peers" class="page">
+      <div class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2>Browse Classmates</h2>
+            <p class="muted" style="margin:0;">Find classmates strong in a subject you need help with, or switch to any profile.</p>
+          </div>
+          <div class="row">
+            <input type="text" id="peer-search" placeholder="Search subject, slot, or name..." oninput="renderPeers()" style="width:220px;" />
+            <button class="btn" onclick="go('join')">+ Join PeerLink</button>
+          </div>
+        </div>
+        <div id="peers-alert" class="alert"></div>
+        <div id="peers-grid" class="peer-grid"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: CREATE PROFILE -->
+    <section id="page-join" class="page">
+      <div class="section form-wrap">
+        <h2>Create Your Study Profile</h2>
+        <p class="muted">Add your strong and weak subjects plus free hours so classmates can find you.</p>
+
+        <div id="join-alert" class="alert"></div>
+
+        <div class="form-group">
+          <label for="new-id">Student ID</label>
+          <input type="text" id="new-id" placeholder="e.g. S113" />
+        </div>
+        <div class="form-group">
+          <label for="new-name">Your Name</label>
+          <input type="text" id="new-name" placeholder="e.g. Aarav" />
+        </div>
+        <div class="form-group">
+          <label for="new-strong">Subjects You Can Teach</label>
+          <input type="text" id="new-strong" placeholder="e.g. Python; Maths" />
+          <div class="hint">Separate multiple subjects with ; or ,</div>
+        </div>
+        <div class="form-group">
+          <label for="new-weak">Subjects You Want Help With</label>
+          <input type="text" id="new-weak" placeholder="e.g. Data Structures; Physics" />
+          <div class="hint">Cannot overlap with subjects you teach.</div>
+        </div>
+        <div class="form-group">
+          <label for="new-slots">Your Free Time Slots</label>
+          <input type="text" id="new-slots" placeholder="e.g. Mon_16; Tue_18; Sat_10" />
+          <div class="hint">Format: Day_Hour (e.g. Mon_16, Sat_10).</div>
+        </div>
+
+        <div class="row" style="margin-top:16px;">
+          <button class="btn" onclick="createProfile()">Save Profile</button>
+          <button class="btn btn-light" onclick="clearJoinForm(true)">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: BATCH TRENDS -->
+    <section id="page-trends" class="page">
+      <div class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2>Batch Study Trends</h2>
+            <p class="muted" style="margin:0;" id="trends-summary"></p>
+          </div>
+          <button class="btn btn-light" onclick="refreshFromServer()">Refresh</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Can Teach</th>
+              <th>Need Help</th>
+              <th>Tutor Gap</th>
+            </tr>
+          </thead>
+          <tbody id="trends-table"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="section">
+          <h2 style="font-size:16px; margin-bottom:10px;">What This Means for Our Batch</h2>
+          <ul id="trends-takeaways" style="margin:0; padding-left:18px; color:#374151;"></ul>
+        </div>
+        <div class="section">
+          <h2 style="font-size:16px; margin-bottom:10px;">When Most Classmates Are Free</h2>
+          <div id="trends-slots"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Study Plan Export Modal -->
+  <div id="export-modal" class="modal-bg">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong>Your Study Partner Plan (.txt)</strong>
+        <button class="btn btn-light btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <div id="export-path" class="muted" style="margin-bottom:8px;"></div>
+      <pre id="export-pre"></pre>
+      <div style="text-align:right; margin-top:10px;">
+        <button class="btn" onclick="downloadPlan()">Download .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var appData = { students: [], subjects: [], insights: null };
+    var lastSavedPlan = { filename: "PeerLink_Report.txt", content: "" };
+
+    function esc(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showAlert(id, kind, htmlText) {
+      var el = document.getElementById(id);
+      if (!htmlText) { el.className = "alert"; el.innerHTML = ""; return; }
+      el.className = "alert show alert-" + kind;
+      el.innerHTML = htmlText;
+    }
+
+    function go(tab) {
+      var pages = ["matches", "peers", "join", "trends"];
+      for (var i = 0; i < pages.length; i++) {
+        document.getElementById("page-" + pages[i]).className = pages[i] === tab ? "page active" : "page";
+      }
+      var btns = document.querySelectorAll(".nav-btn");
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].className = btns[j].getAttribute("data-tab") === tab ? "nav-btn active" : "nav-btn";
+      }
+    }
+
+    async function startup() {
+      var res = await fetch("/api/state");
+      var data = await res.json();
+      applyState(data, true);
+    }
+
+    async function refreshFromServer() {
+      var res = await fetch("/api/reload", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      var data = await res.json();
+      applyState(data, false);
+    }
+
+    function applyState(data, selectFirst) {
+      appData = data;
+      document.getElementById("peer-count").textContent = data.students.length;
+
+      var dl = document.getElementById("students-list");
+      var opts = "";
+      for (var i = 0; i < data.students.length; i++) {
+        var st = data.students[i];
+        opts += '<option value="' + esc(st.id) + '">' + esc(st.name + " (" + st.id + ")") + "</option>";
+      }
+      dl.innerHTML = opts;
+
+      var subjSel = document.getElementById("subject-filter");
+      var prev = subjSel.value || "All";
+      var fHtml = '<option value="All">All Subjects</option>';
+      for (var j = 0; j < data.subjects.length; j++) {
+        fHtml += '<option value="' + esc(data.subjects[j]) + '">' + esc(data.subjects[j]) + "</option>";
+      }
+      subjSel.innerHTML = fHtml;
+      subjSel.value = prev;
+
+      renderPeers();
+      suggestNextId();
+      renderTrends();
+
+      if (selectFirst && data.students.length > 0) {
+        document.getElementById("active-student-input").value = data.students[0].id;
+        loadMyMatches();
+      }
+    }
+
+    function switchStudent(sid) {
+      document.getElementById("active-student-input").value = sid;
+      go("matches");
+      loadMyMatches();
+    }
+
+    async function loadMyMatches() {
+      var sid = document.getElementById("active-student-input").value;
+      var subj = document.getElementById("subject-filter").value || "All";
+      var hideConf = document.getElementById("hide-conflicts").checked;
+
+      var res = await fetch("/api/matches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target_id: sid, subject_filter: subj, hide_conflicts: hideConf })
+      });
+      var data = await res.json();
+
+      var container = document.getElementById("matches-container");
+      var summaryLine = document.getElementById("my-summary-line");
+      var heading = document.getElementById("matches-heading");
+
+      if (!data.ok) {
+        showAlert("matches-alert", "err", esc(data.error));
+        summaryLine.textContent = "";
+        heading.textContent = "Your Study Matches";
+        container.innerHTML = "";
+        return;
+      }
+
+      showAlert("matches-alert", "", "");
+      heading.textContent = "Study Matches for " + data.target.name;
+      summaryLine.innerHTML =
+        "<strong>Can teach:</strong> " + esc(data.target.strong.join(", ")) +
+        " &nbsp;·&nbsp; <strong>Learning:</strong> " + esc(data.target.weak.join(", ")) +
+        " &nbsp;·&nbsp; <strong>Free:</strong> " + esc(data.target.slots.join(", "));
+
+      if (data.matches.length === 0) {
+        container.innerHTML =
+          '<div class="section" style="text-align:center; padding:28px;">' +
+          "<strong>No matching study partners found right now for " + esc(data.target.name) + ".</strong>" +
+          '<p class="muted" style="margin:6px 0 0;">Try clearing your filters or inviting classmates who teach ' + esc(data.target.weak.join(", ")) + ".</p>" +
+          "</div>";
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < data.matches.length; i++) {
+        var m = data.matches[i];
+        var badgeCls = "badge-good";
+        if (m.status === "Top Match") badgeCls = "badge-top";
+        else if (m.status === "Schedule Conflict") badgeCls = "badge-conflict";
+
+        var slotText = m.common_slots.length > 0
+          ? "Free together: " + esc(m.common_slots.join(", "))
+          : "No shared free slots yet (Schedule Conflict)";
+
+        html += '<div class="partner-item">';
+        html += '  <div class="partner-main">';
+        html += '    <div class="partner-name">#' + m.rank + " · " + esc(m.peer.name) + ' <span style="font-weight:400; color:#6b7280;">(' + esc(m.peer.id) + ")</span></div>";
+        html += '    <div class="partner-sub">' + esc(m.exchanges.join("  •  ")) + "</div>";
+        html += '    <div class="partner-slots">' + slotText + "</div>";
+        html += '    <div style="margin-top:6px;"><button class="link-btn" onclick="switchStudent(\'' + esc(m.peer.id) + '\')">Switch to ' + esc(m.peer.name) + "'s view</button></div>";
+        html += "  </div>";
+        html += '  <div class="partner-right">';
+        html += '    <div class="score-big">' + m.score + "%</div>";
+        html += '    <div class="score-detail">' + m.subject_score + "/70 study · " + m.slot_score + "/30 time</div>";
+        html += '    <span class="badge ' + badgeCls + '">' + esc(m.status) + "</span>";
+        html += "  </div>";
+        html += "</div>";
+      }
+      container.innerHTML = html;
+    }
+
+    function renderPeers() {
+      var q = (document.getElementById("peer-search").value || "").trim().toLowerCase();
+      var grid = document.getElementById("peers-grid");
+      var html = "";
+
+      for (var i = 0; i < appData.students.length; i++) {
+        var s = appData.students[i];
+        var hay = (s.id + " " + s.name + " " + s.strong.join(" ") + " " + s.weak.join(" ") + " " + s.slots.join(" ")).toLowerCase();
+        if (q && hay.indexOf(q) === -1) continue;
+
+        html += '<div class="peer-box">';
+        html += '  <div class="peer-head">';
+        html += '    <div><strong>' + esc(s.name) + '</strong> <span style="color:#6b7280;">(' + esc(s.id) + ")</span></div>";
+        html += '    <div class="row" style="gap:6px;">';
+        html += '      <button class="btn btn-light btn-sm" onclick="switchStudent(\'' + esc(s.id) + '\')">View Matches</button>';
+        html += '      <button class="link-btn" style="color:#b91c1c;" onclick="removePeer(\'' + esc(s.id) + '\', \'' + esc(s.name) + '\')">Remove</button>';
+        html += "    </div>";
+        html += "  </div>";
+        html += '  <div style="font-size:13px;"><strong>Teaches:</strong> ' + esc(s.strong.join(", ")) + "</div>";
+        html += '  <div style="font-size:13px;"><strong>Learning:</strong> ' + esc(s.weak.join(", ")) + "</div>";
+        html += '  <div style="font-size:12.5px; color:#6b7280; margin-top:4px;">Free: ' + esc(s.slots.join(", ")) + "</div>";
+        html += "</div>";
+      }
+      if (!html) html = '<p class="muted">No classmates matched that search.</p>';
+      grid.innerHTML = html;
+    }
+
+    async function removePeer(sid, name) {
+      if (!confirm("Remove " + name + " (" + sid + ") from PeerLink?")) return;
+      var res = await fetch("/api/students/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: sid })
+      });
+      var data = await res.json();
+      if (!data.ok) { showAlert("peers-alert", "err", esc(data.error)); return; }
+      applyState(data, false);
+      showAlert("peers-alert", "ok", esc(data.message));
+    }
+
+    function suggestNextId() {
+      var el = document.getElementById("new-id");
+      if (el.value.trim() !== "") return;
+      var maxN = 100;
+      for (var i = 0; i < appData.students.length; i++) {
+        var sid = appData.students[i].id;
+        if (sid.charAt(0) === "S") {
+          var n = parseInt(sid.substring(1), 10);
+          if (!isNaN(n) && n > maxN) maxN = n;
+        }
+      }
+      el.value = "S" + (maxN + 1);
+    }
+
+    async function createProfile() {
+      var payload = {
+        id: document.getElementById("new-id").value,
+        name: document.getElementById("new-name").value,
+        strong: document.getElementById("new-strong").value,
+        weak: document.getElementById("new-weak").value,
+        slots: document.getElementById("new-slots").value
+      };
+      var res = await fetch("/api/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json();
+      if (!data.ok) { showAlert("join-alert", "err", esc(data.error)); return; }
+
+      var addedId = data.added_id;
+      clearJoinForm(false);
+      applyState(data, false);
+      showAlert("join-alert", "ok", "Profile saved! <button class=\"link-btn\" onclick=\"switchStudent('" + esc(addedId) + "')\">See your matches →</button>");
+    }
+
+    function clearJoinForm(clearMsg) {
+      if (clearMsg) showAlert("join-alert", "", "");
+      document.getElementById("new-id").value = "";
+      document.getElementById("new-name").value = "";
+      document.getElementById("new-strong").value = "";
+      document.getElementById("new-weak").value = "";
+      document.getElementById("new-slots").value = "";
+      suggestNextId();
+    }
+
+    function renderTrends() {
+      var ins = appData.insights;
+      if (!ins) return;
+
+      document.getElementById("trends-summary").textContent =
+        ins.matched_count + " out of " + ins.total_students + " classmates (" + ins.coverage_pct + "%) already have a conflict-free study partner.";
+
+      var rows = "";
+      for (var i = 0; i < ins.subject_stats.length; i++) {
+        var r = ins.subject_stats[i];
+        var note = r.gap > 0 ? "Needs " + r.gap + " more tutor(s)" : (r.gap < 0 ? "Extra tutors available" : "Balanced");
+        rows += "<tr><td><strong>" + esc(r.subject) + "</strong></td><td>" + r.tutors + "</td><td>" + r.learners + "</td><td>" + note + "</td></tr>";
+      }
+      document.getElementById("trends-table").innerHTML = rows;
+
+      var ul = "";
+      for (var k = 0; k < ins.takeaways.length; k++) {
+        ul += '<li style="margin-bottom:8px;">' + esc(ins.takeaways[k]) + "</li>";
+      }
+      document.getElementById("trends-takeaways").innerHTML = ul;
+
+      var maxS = ins.slot_stats.length > 0 ? ins.slot_stats[0][1] : 1;
+      var sHtml = "";
+      for (var s = 0; s < ins.slot_stats.length; s++) {
+        var sl = ins.slot_stats[s][0];
+        var cnt = ins.slot_stats[s][1];
+        var pct = Math.round((cnt / maxS) * 100);
+        sHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #f3f4f6;">';
+        sHtml += "<span><strong>" + esc(sl) + "</strong></span>";
+        sHtml += '<div><span class="bar-track"><span class="bar-fill" style="display:block;width:' + pct + '%;"></span></span><span>' + cnt + " free</span></div>";
+        sHtml += "</div>";
+      }
+      document.getElementById("trends-slots").innerHTML = sHtml;
+    }
+
+    async function exportPlan() {
+      var sid = document.getElementById("active-student-input").value;
+      var subj = document.getElementById("subject-filter").value || "All";
+      var hideConf = document.getElementById("hide-conflicts").checked;
+
+      var res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target_id: sid, subject_filter: subj, hide_conflicts: hideConf })
+      });
+      var data = await res.json();
+      if (!data.ok) { showAlert("matches-alert", "err", esc(data.error)); return; }
+
+      lastSavedPlan = { filename: data.filename, content: data.content };
+      document.getElementById("export-path").textContent = "Saved on your computer at: " + data.filepath;
+      document.getElementById("export-pre").textContent = data.content;
+      document.getElementById("export-modal").className = "modal-bg open";
+    }
+
+    function closeModal() {
+      document.getElementById("export-modal").className = "modal-bg";
+    }
+
+    function downloadPlan() {
+      var blob = new Blob([lastSavedPlan.content], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = lastSavedPlan.filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    startup();
+  </script>
+</body>
+</html>
