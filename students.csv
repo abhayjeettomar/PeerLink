@@ -1,0 +1,12 @@
+id,name,strong,weak,slots
+S101,Aman,Maths;Python,Data Structures;Electronics,Mon_16;Sat_10;Tue_18
+S102,Abhayjeet,Data Structures;Web Dev,Physics;Python,Sat_10;Sun_11;Tue_18
+S103,Manendra,Electronics;Physics,Maths;Python,Mon_16;Wed_14
+S104,Rohan,Maths;Web Dev,Electronics;Physics,Fri_17;Sun_14
+S105,Priya,Physics;Python,Data Structures;Web Dev,Sat_10;Tue_18;Wed_14
+S106,Kabir,Data Structures;Maths,Electronics;Physics,Mon_16;Sat_10;Sun_11
+S107,Ananya,Electronics;Web Dev,Data Structures;Maths,Fri_17;Tue_18
+S108,Vikram,Physics;Python,Web Dev,Sun_11;Wed_14
+S109,Neha,Electronics,Maths;Python,Thu_20
+S110,Arjun,Biology,History,Sun_22
+S112,Aditya Sharma,Maths;Python,Web Dev,Mon_17
